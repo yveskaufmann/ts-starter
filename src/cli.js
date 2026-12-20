@@ -18,15 +18,16 @@ export const EXIT = { ok: 0, failure: 1, usage: 2, interrupted: 130 };
 
 const HANDLERS = { create, list, info, completion };
 
-export const USAGE = `Usage: ts-starter <command> [options]
+const USAGE_COMMANDS = `Usage: ts-starter <command> [options]
 
 Commands:
   create <stamp>[:<variant>] [target]   Create a project or add a stamp to a directory
   list [stamp]                          List the available stamps and variants
   info <stamp>:<variant>                Show what a stamp asks for and writes
   completion <bash|zsh>                 Print the tab completion script of a shell
+`;
 
-Options of create:
+const USAGE_OPTIONS = `Options of create:
   --set key=value     Answer a prompt without asking, can be repeated
   -y, --yes           Use the defaults of all prompts that have one
   --dry-run           Show the files that would be written and stop
@@ -46,6 +47,37 @@ Examples:
   ts-starter create app:ts .               Use the current directory
   ts-starter create editorconfig:ts        Add an .editorconfig to the current directory
 `;
+
+/** The usage without the stamps, for when the stamps cannot be loaded. */
+export const USAGE = `${USAGE_COMMANDS}
+${USAGE_OPTIONS}`;
+
+/**
+ * The usage with a section that lists every stamp, its mode and its description.
+ * @param {import('./stamps/index.js').Registry} registry
+ */
+export function usage(registry) {
+  const stamps = registry.all();
+  if (stamps.length === 0) {
+    return USAGE;
+  }
+  const width = Math.max(...stamps.map((stamp) => stamp.id.length));
+  const lines = stamps.map((stamp) => `  ${stamp.id.padEnd(width)}  ${stamp.mode.padEnd(7)}  ${stamp.description}`);
+  return `${USAGE_COMMANDS}
+Stamps:
+${lines.join('\n')}
+
+${USAGE_OPTIONS}`;
+}
+
+/** The usage with the stamps of the directory, or without them if they cannot be loaded. */
+async function loadUsage(stampsDir) {
+  try {
+    return usage(await loadRegistry(stampsDir));
+  } catch {
+    return USAGE;
+  }
+}
 
 async function readVersion() {
   const pkg = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
@@ -89,7 +121,7 @@ export async function main(argv, env = {}) {
       return EXIT.ok;
     }
     if (parsed.help || parsed.command === undefined) {
-      (parsed.help ? full.stdout : full.stderr).write(USAGE);
+      (parsed.help ? full.stdout : full.stderr).write(await loadUsage(full.stampsDir));
       return parsed.help ? EXIT.ok : EXIT.usage;
     }
 

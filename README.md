@@ -166,6 +166,7 @@ safe.
 
 ```bash
 ts-starter list
+ts-starter --help   # the usage lists the stamps too
 ```
 
 Every stamp that ships with the CLI. `project` stamps create a new directory, `inject` stamps add files to an existing
