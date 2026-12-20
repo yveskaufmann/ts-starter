@@ -59,11 +59,33 @@ describe('help and errors', () => {
     expect(result.stdout).toContain('Usage: ts-starter <command>');
   });
 
+  it('lists every stamp with its mode and description in the usage', async () => {
+    const result = await run(['--help']);
+
+    expect(result.stdout).toContain(
+      [
+        'Stamps:',
+        '  app:ts           project  TypeScript app',
+        '  editorconfig:go  inject   Editor config for go',
+        '  editorconfig:ts  inject   Editor config for ts',
+      ].join('\n'),
+    );
+  });
+
+  it('prints the usage without stamps when they cannot be loaded', async () => {
+    const result = await run(['--help'], { stampsDir: path.join(await tempDir(), 'missing') });
+
+    expect(result.code).toBe(EXIT.ok);
+    expect(result.stdout).toContain('Commands:');
+    expect(result.stdout).not.toContain('Stamps:');
+  });
+
   it('prints the usage to stderr and fails without a command', async () => {
     const result = await run([]);
 
     expect(result).toMatchObject({ code: EXIT.usage, stdout: '' });
     expect(result.stderr).toContain('Commands:');
+    expect(result.stderr).toContain('Stamps:');
   });
 
   it('prints the version', async () => {

@@ -1,6 +1,6 @@
 {
   "$schema": "../../../stamp.schema.json",
-  "description": "TypeScript application with vitest, prettier and tsx",
+  "description": "TypeScript application with Vitest, Biome and tsx",
   "mode": "project",
   "prompts": [
     {

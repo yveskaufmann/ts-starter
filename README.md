@@ -166,19 +166,26 @@ safe.
 
 ```bash
 ts-starter list
+ts-starter --help   # the usage lists the stamps too
 ```
 
-| Stamp             | Mode      | Writes                                                                                             |
-| ----------------- | --------- | -------------------------------------------------------------------------------------------------- |
-| `app:ts`          | `project` | A TypeScript app: `package.json`, `README.md`, `Makefile`, `.nvmrc`, `tsconfig.json`, `.vscode/`, `src/`, plus the stamps below |
-| `spa:react`       | `project` | A React single page app: Vite, TanStack Router and Query, Zustand, Tailwind CSS, plus the stamps below |
-| `spa:vue`         | `project` | A Vue single page app: Vite, Vue Router, Pinia, TanStack Query, Tailwind CSS, plus the stamps below |
-| `editorconfig:ts` | `inject`  | `.editorconfig` for TypeScript and JavaScript                                                      |
-| `editorconfig:go` | `inject`  | `.editorconfig` for Go (tabs)                                                                      |
-| `biome:ts`        | `inject`  | `biome.json`, the `@biomejs/biome` dependency and the Biome settings in `.vscode/`                 |
-| `vitest:ts`       | `inject`  | `vitest.config.ts` and the `vitest` dependency                                                     |
-| `gitignore:node`  | `inject`  | `.gitignore`                                                                                       |
-| `gitignore:web`   | `inject`  | `.gitignore` for Vite frontends: build output, caches, local env files                             |
+Every stamp that ships with the CLI. `project` stamps create a new directory, `inject` stamps add files to an existing
+one (see [Where the files go](#where-the-files-go)).
+
+| Stamp             | Mode      | Description                                                                                                                                                                     | How to use                                  |
+| ----------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `app:ts`          | `project` | A TypeScript app: `package.json`, `README.md`, `Makefile`, `.nvmrc`, `tsconfig.json`, `.vscode/`, `src/`. Includes `editorconfig:ts`, `vitest:ts`, `biome:ts`, `gitignore:node` | `ts-starter create app:ts my-app`           |
+| `spa:react`       | `project` | A React single page app: Vite, TanStack Router and Query, Zustand, Tailwind CSS. Includes `editorconfig:ts`, `vitest:ts`, `biome:ts`, `gitignore:web`                           | `ts-starter create spa:react my-frontend`   |
+| `spa:vue`         | `project` | A Vue single page app: Vite, Vue Router, Pinia, TanStack Query, Tailwind CSS. Includes `editorconfig:ts`, `vitest:ts`, `biome:ts`, `gitignore:web`                              | `ts-starter create spa:vue my-frontend`     |
+| `editorconfig:ts` | `inject`  | `.editorconfig` for TypeScript and JavaScript                                                                                                                                   | `ts-starter create editorconfig:ts`         |
+| `editorconfig:go` | `inject`  | `.editorconfig` for Go (gofmt style, tabs)                                                                                                                                      | `ts-starter create editorconfig:go service` |
+| `biome:ts`        | `inject`  | `biome.json`, the `@biomejs/biome` dependency and Biome as formatter in `.vscode/` (expects an `.editorconfig`)                                                                 | `ts-starter create biome:ts`                |
+| `vitest:ts`       | `inject`  | `vitest.config.ts` and the `vitest` dependency                                                                                                                                  | `ts-starter create vitest:ts`               |
+| `gitignore:node`  | `inject`  | `.gitignore` for Node projects                                                                                                                                                  | `ts-starter create gitignore:node`          |
+| `gitignore:web`   | `inject`  | `.gitignore` for Vite frontends: `node_modules`, build output, caches, local env files                                                                                          | `ts-starter create gitignore:web`           |
+
+An `inject` stamp writes to the current directory, or to the directory given as `[target]` (`service` above). Add
+`--dry-run` to see first what a stamp would write.
 
 `ts-starter info app:ts` shows the values a stamp asks for, the stamps it includes and the files it writes.
 
